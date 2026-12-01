@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orçamentos – Padaria Pão Bento</title>
+<style>
+:root{--bg:#faf6f1;--card:#fff;--tx:#2b2118;--mut:#7a6a5c;--br:#7a3e1d;--ln:#e6dccf;--ok:#2e7d32;--er:#c62828;--in:#fff8d6}
+@media(prefers-color-scheme:dark){:root{--bg:#1e1914;--card:#2a231c;--tx:#f3ebe2;--mut:#b5a595;--br:#e0a070;--ln:#463b30;--in:#4a4220}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--br);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header img{height:38px;background:#fff;border-radius:6px}header h1{font-size:18px;margin:0 12px 0 0}
+nav button{background:transparent;color:#fff;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on,nav button:hover{background:rgba(255,255,255,.22)}
+main{max-width:1100px;margin:16px auto;padding:0 12px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;color:var(--br)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:2px}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--tx);font:inherit}
+.y{background:var(--in)}button.b{background:var(--br);color:#fff;border:0;padding:9px 16px;border-radius:6px;cursor:pointer;font-size:14px}
+button.s{background:transparent;color:var(--br);border:1px solid var(--br)}button.m{padding:4px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:5px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mut)}td.n,th.n{text-align:right}.sc{overflow-x:auto}
+.tot{font-size:22px;font-weight:bold;color:var(--br)}#msg{padding:9px 12px;border-radius:6px;margin-bottom:12px;display:none}
+#msg.er{display:block;background:#fdecea;color:var(--er)}#msg.ok{display:block;background:#e8f5e9;color:var(--ok)}
+.bad{border-color:var(--er)!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#pr{background:#fff;color:#000;max-width:800px;margin:auto;padding:28px;border:1px solid #ccc;font-family:Arial}
+#pr table th,#pr table td{border:1px solid #bbb;padding:6px;color:#000}#pr th{background:#f1e6da}
+.ph{display:flex;gap:14px;align-items:center;border-bottom:3px solid #7a3e1d;padding-bottom:10px;margin-bottom:14px}.ph img{height:70px}
+@media print{header,.np{display:none!important}body{background:#fff}main{margin:0;max-width:none}#pr{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt=""><h1>Orçamentos · Pão Bento</h1>
+<nav id="nav"><button data-v="novo" class="on">Novo orçamento</button><button data-v="hist">Orçamentos</button><button data-v="prod">Produtos</button><button data-v="cli">Clientes</button><button data-v="bkp">Backup</button></nav></header>
+<main>
+<div id="msg"></div>
+
+<section id="novo" class="on">
+ <div class="card"><h2 id="modo">01 Cliente e entrega</h2>
+  <div class="g">
+   <div><label>Cliente cadastrado</label><select id="cli" class="y"></select></div>
+   <div><label>Cliente não cadastrado (tem prioridade)</label><input id="cnovo" class="y"></div>
+   <div><label>Emissão (vazio = hoje; retroativa permitida)</label><input id="em" type="date" class="y"></div>
+   <div><label>Entrega *</label><input id="en" type="date" class="y"></div>
+   <div><label>Responsável (opcional)</label><input id="resp" class="y"></div>
+   <div><label>Pagamento (opcional)</label><input id="pag" class="y"></div>
+   <div><label>Local de entrega (opcional)</label><input id="loc" class="y"></div>
+   <div><label>Frete (R$)</label><input id="fr" type="number" step="0.01" min="0" value="0" class="y"></div>
+  </div>
+  <div style="margin-top:10px"><label>Observações (opcional)</label><input id="obs" class="y"></div>
+ </div>
+ <div class="card"><h2>02 Produtos <span style="font-weight:normal;color:var(--mut)">· até 30 linhas · preço manual vazio usa a tabela · descrição livre vazia usa o produto</span></h2>
+  <div class="sc"><table><thead><tr><th>Produto</th><th class="n">Qtd</th><th class="n">Preço manual</th><th class="n">Tabela</th><th class="n">Aplicado</th><th class="n">Total</th><th>Descrição livre</th><th></th></tr></thead><tbody id="it"></tbody></table></div>
+  <div class="row"><button class="b s m" id="add">+ linha</button></div>
+  <datalist id="dl"></datalist>
+ </div>
+ <div class="card"><h2>03 Resumo</h2>
+  <div class="g"><div><label>Total (itens + frete)</label><div class="tot" id="tt">R$ 0,00</div></div><div><label>Itens válidos</label><b id="ni">0</b></div><div><label>Código</label><b id="cod"></b></div></div>
+  <div class="row"><button class="b" id="reg">Registrar orçamento</button><button class="b s" id="lim">Limpar / novo</button></div>
+ </div>
+</section>
+
+<section id="hist"><div class="card"><h2>Orçamentos registrados</h2><input id="qh" placeholder="Buscar por código ou cliente" style="margin-bottom:10px"><div class="sc"><table><thead><tr><th>Código</th><th>Cliente</th><th>Emissão</th><th>Entrega</th><th class="n">Total</th><th></th></tr></thead><tbody id="lh"></tbody></table></div></div></section>
+
+<section id="prop"><div class="row np" style="margin:0 0 10px"><button class="b" onclick="print()">Imprimir / salvar PDF</button><button class="b s" onclick="go('hist')">Voltar</button></div><div id="pr"></div></section>
+
+<section id="prod"><div class="card"><h2>Produtos (preço de venda)</h2><input id="qp" placeholder="Buscar produto" style="margin-bottom:10px">
+ <div class="g" style="margin-bottom:10px"><input id="pd" placeholder="Nova descrição"><input id="pp" type="number" step="0.01" placeholder="Preço"><input id="pf" placeholder="Família"><button class="b" id="pa">Adicionar produto</button></div>
+ <div class="sc"><table><thead><tr><th>Cód</th><th>Descrição</th><th>Família</th><th class="n">Preço</th></tr></thead><tbody id="lp"></tbody></table></div></div></section>
+
+<section id="cliv"><div class="card"><h2>Clientes</h2><input id="qc" placeholder="Buscar cliente" style="margin-bottom:10px">
+ <div class="g" style="margin-bottom:10px"><input id="cf" placeholder="Nome fantasia"><input id="cz" placeholder="Razão social"><input id="cj" placeholder="CNPJ/CPF"><input id="ct" placeholder="Telefone"><input id="ce" placeholder="E-mail"><button class="b" id="ca">Adicionar cliente</button></div>
+ <div class="sc"><table><thead><tr><th>Nome fantasia</th><th>Razão social</th><th>CNPJ/CPF</th><th>Cidade</th><th>Contato</th></tr></thead><tbody id="lc"></tbody></table></div></div></section>
+
+<section id="bkp"><div class="card"><h2>Backup dos dados</h2>
+ <p>Os dados ficam salvos <b>neste navegador</b>. Exporte um backup com frequência e use-o para levar os dados a outro computador ou para atualizar o arquivo <code>data.js</code> do repositório.</p>
+ <div class="row"><button class="b" id="ex">Exportar backup (.json)</button><label class="b s" style="padding:9px 16px;border-radius:6px;cursor:pointer;margin:0">Importar backup<input id="im" type="file" accept=".json" hidden></label><button class="b s" id="rs">Restaurar dados originais</button></div></div></section>
+</main>
+
+<script src="data.js"></script>
+<script>
+const K='pb_orcamentos_v1',$=i=>document.getElementById(i);
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}db=db||structuredClone(window.SEED);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){msg('Não foi possível salvar neste navegador. Exporte um backup.','er')}};
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fd=s=>s?s.split('-').reverse().join('/'):'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const norm=s=>String(s||'').trim().toLowerCase();
+const findP=n=>db.produtos.find(p=>norm(p.desc)===norm(n));
+let editId=null,editEm=null;
+function msg(t,c){const m=$('msg');m.textContent=t;m.className=c;scrollTo(0,0);if(c==='ok')setTimeout(()=>m.className='',5000)}
+function go(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===(v==='cli'?'cliv':v)));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ ({hist:listHist,prod:listProd,cli:listCli}[v]||(()=>{}))();$('msg').className=''}
+$('nav').onclick=e=>e.target.dataset.v&&go(e.target.dataset.v);
+
+function fill(){ $('cli').innerHTML='<option value="">— selecione —</option>'+[...db.clientes].sort((a,b)=>a.fantasia.localeCompare(b.fantasia)).map(c=>`<option>${esc(c.fantasia)}</option>`).join('');
+ $('dl').innerHTML=db.produtos.map(p=>`<option value="${esc(p.desc)}">`).join('')}
+function addRow(d={}){const n=$('it').rows.length;if(n>=30)return msg('Máximo de 30 linhas.','er');
+ const r=$('it').insertRow();r.innerHTML=`<td><input list="dl" class="p y" value="${esc(d.produto||'')}"></td><td><input type="number" min="0" step="any" class="q y n" style="width:80px" value="${d.qtd??''}"></td><td><input type="number" min="0" step="0.01" class="mn y n" style="width:90px" value="${d.manual??''}"></td><td class="n t"></td><td class="n a"></td><td class="n x"></td><td><input class="l y" value="${esc(d.livre||'')}"></td><td><button class="b s m" title="remover">✕</button></td>`;
+ r.querySelector('button').onclick=()=>{r.remove();calc()};r.oninput=calc;calc()}
+function rows(){return [...$('it').rows].map(r=>{const g=c=>r.querySelector(c).value;const p=findP(g('.p')),q=parseFloat(g('.q')),m=g('.mn');
+ const ap=m!==''?parseFloat(m):(p?p.preco:null);return{r,nome:g('.p'),p,q,m,ap,livre:g('.l').trim(),ok:!!p&&q>0&&ap!=null&&!isNaN(ap)}})}
+function calc(){let t=0,n=0;rows().forEach(i=>{const {r}=i;r.querySelector('.p').classList.toggle('bad',!!i.nome&&!i.p);
+ r.querySelector('.t').textContent=i.p?brl(i.p.preco):'';r.querySelector('.a').textContent=i.ok?brl(i.ap):'';
+ const tot=i.ok?i.q*i.ap:0;r.querySelector('.x').textContent=i.ok?brl(tot):'';if(i.ok){t+=tot;n++}});
+ t+=parseFloat($('fr').value)||0;$('tt').textContent=brl(t);$('ni').textContent=n;$('cod').textContent=editId||nextCode($('em').value||td())}
+function nextCode(e){const y=e.slice(0,4);const mx=Math.max(0,...db.orcamentos.filter(o=>o.id.startsWith(y+'-')).map(o=>parseInt(o.id.split('-')[1])||0));return `${y}-${String(mx+1).padStart(3,'0')}`}
+function reset(){editId=editEm=null;['cnovo','em','en','resp','pag','loc','obs'].forEach(i=>$(i).value='');$('cli').value='';$('fr').value=0;$('em').disabled=false;
+ $('it').innerHTML='';for(let i=0;i<8;i++)addRow();$('modo').textContent='01 Cliente e entrega · novo orçamento';calc()}
+$('add').onclick=()=>addRow();$('lim').onclick=reset;$('fr').oninput=$('em').oninput=calc;
+
+$('reg').onclick=()=>{
+ const nome=$('cnovo').value.trim()||$('cli').value;if(!nome)return msg('Selecione um cliente ou informe um cliente não cadastrado.','er');
+ const em=editId?editEm:($('em').value||td()),en=$('en').value;
+ if(!editId&&em>td())return msg('A emissão não pode ser futura.','er');
+ if(!en||en<em)return msg('Informe uma entrega igual ou posterior à emissão ('+fd(em)+').','er');
+ const its=rows();if(its.some(i=>i.nome&&!i.p))return msg('Há produto que não existe na lista (campo em vermelho).','er');
+ const val=its.filter(i=>i.ok);if(!val.length)return msg('Informe pelo menos um item válido (produto e quantidade).','er');
+ if(!db.clientes.some(c=>norm(c.fantasia)===norm(nome)))db.clientes.push({fantasia:nome,razao:'',cnpj:'Pendente Cadastro',cidade:'',uf:'',tel:'',email:''});
+ const o={id:editId||nextCode(em),cliente:nome,emissao:em,responsavel:$('resp').value.trim(),pagamento:$('pag').value.trim(),local:$('loc').value.trim(),entrega:en,obs:$('obs').value.trim(),frete:parseFloat($('fr').value)||0,
+  itens:val.map(i=>({produto:i.p.desc,qtd:i.q,manual:i.m!==''?parseFloat(i.m):null,aplicado:i.ap,livre:i.livre}))};
+ const k=db.orcamentos.findIndex(x=>x.id===o.id);k>=0?db.orcamentos[k]=o:db.orcamentos.push(o);save();fill();
+ const msgOk=(k>=0?'Orçamento atualizado: ':'Orçamento registrado: ')+o.id;reset();show(o.id);msg(msgOk,'ok')};
+
+const tot=o=>o.itens.reduce((s,i)=>s+i.qtd*i.aplicado,0)+(o.frete||0);
+function listHist(){const q=norm($('qh').value);$('lh').innerHTML=[...db.orcamentos].reverse().filter(o=>!q||norm(o.id+o.cliente).includes(q)).map(o=>`<tr><td>${o.id}</td><td>${esc(o.cliente)}</td><td>${fd(o.emissao)}</td><td>${fd(o.entrega)}${o.entrega<o.emissao?' ⚠':''}</td><td class="n">${brl(tot(o))}</td><td><button class="b s m" onclick="show('${o.id}')">Ver / imprimir</button> <button class="b s m" onclick="edit('${o.id}')">Editar</button></td></tr>`).join('')||'<tr><td colspan=6>Nenhum orçamento.</td></tr>'}
+$('qh').oninput=listHist;
+
+function edit(id){const o=db.orcamentos.find(x=>x.id===id);go('novo');reset();editId=id;editEm=o.emissao;$('modo').textContent='EDITANDO '+id+' (emissão original mantida: '+fd(o.emissao)+')';
+ $('cli').value=db.clientes.some(c=>c.fantasia===o.cliente)?o.cliente:'';if(!$('cli').value)$('cnovo').value=o.cliente;
+ $('em').value=o.emissao;$('em').disabled=true;$('en').value=o.entrega;$('resp').value=o.responsavel;$('pag').value=o.pagamento;$('loc').value=o.local;$('fr').value=o.frete;$('obs').value=o.obs;
+ $('it').innerHTML='';o.itens.forEach(i=>addRow({produto:i.produto,qtd:i.qtd,manual:i.aplicado,livre:i.livre}));calc();
+ if(o.entrega<o.emissao)msg('Atenção: a entrega original é anterior à emissão. Corrija a entrega para registrar.','er')}
+
+function show(id){const o=db.orcamentos.find(x=>x.id===id),c=db.clientes.find(x=>x.fantasia===o.cliente)||{};
+ const sub=o.itens.reduce((s,i)=>s+i.qtd*i.aplicado,0);
+ $('pr').innerHTML=`<div class="ph"><img src="logo.png" alt=""><div><b style="font-size:20px">Padaria Pão Bento</b><br>Rua Voluntários de Sorocaba, 172 - Centro<br>Sorocaba - SP, 18035-290<br>(15) 98119-1956 - CNPJ: 96.238.365/0001-28</div></div>
+ <div style="display:flex;justify-content:space-between"><h2 style="color:#7a3e1d;margin:0">PROPOSTA COMERCIAL</h2><b>Orçamento nº: ${o.id}</b></div>
+ <p>Sorocaba, ${fd(o.emissao)}</p><p>À <b>${esc(c.razao&&c.razao!==o.cliente?o.cliente+' – '+c.razao:o.cliente)}</b></p><p>Segue abaixo a proposta solicitada:</p>
+ <table><thead><tr><th>Descrição</th><th class="n">Quantidade</th><th class="n">Valor unitário</th><th class="n">Total</th></tr></thead><tbody>${o.itens.map(i=>`<tr><td>${esc(i.livre||i.produto)}</td><td class="n">${i.qtd}</td><td class="n">${brl(i.aplicado)}</td><td class="n">${brl(i.qtd*i.aplicado)}</td></tr>`).join('')}
+ <tr><td colspan=3><b>SUBTOTAL DOS PRODUTOS</b></td><td class="n">${brl(sub)}</td></tr><tr><td colspan=3>Frete</td><td class="n">${brl(o.frete)}</td></tr><tr><td colspan=3><b>TOTAL DA PROPOSTA</b></td><td class="n"><b>${brl(sub+o.frete)}</b></td></tr></tbody></table>
+ <p>${o.responsavel?'Responsável: '+esc(o.responsavel)+'<br>':''}${o.pagamento?'Pagamento: '+esc(o.pagamento)+'<br>':''}Entrega: ${fd(o.entrega)}${o.local?'<br>Local de entrega: '+esc(o.local):''}${o.obs?'<br>Obs.: '+esc(o.obs):''}</p>`;go('prop')}
+
+function listProd(){const q=norm($('qp').value);$('lp').innerHTML=db.produtos.filter(p=>!q||norm(p.desc+p.familia).includes(q)).map(p=>`<tr><td>${esc(p.cod)}</td><td>${esc(p.desc)}</td><td>${esc(p.familia)}</td><td class="n"><input type="number" step="0.01" value="${p.preco}" style="width:100px" onchange="setP('${esc(p.cod)}',this.value)"></td></tr>`).join('')}
+function setP(c,v){db.produtos.find(p=>p.cod===c).preco=parseFloat(v)||0;save();msg('Preço atualizado. Orçamentos já registrados mantêm o preço da época.','ok')}
+$('qp').oninput=listProd;
+$('pa').onclick=()=>{const d=$('pd').value.trim();if(!d||findP(d))return msg('Informe uma descrição nova.','er');
+ db.produtos.push({cod:String(Math.max(0,...db.produtos.map(p=>parseInt(p.cod)||0))+1),desc:d,preco:parseFloat($('pp').value)||0,familia:$('pf').value.trim(),un:''});save();fill();['pd','pp','pf'].forEach(i=>$(i).value='');listProd();msg('Produto adicionado.','ok')};
+function listCli(){const q=norm($('qc').value);$('lc').innerHTML=db.clientes.filter(c=>!q||norm(c.fantasia+c.razao+c.cnpj).includes(q)).map(c=>`<tr><td>${esc(c.fantasia)}</td><td>${esc(c.razao)}</td><td>${esc(c.cnpj)}</td><td>${esc(c.cidade)}${c.uf?'/'+esc(c.uf):''}</td><td>${esc(c.tel)} ${esc(c.email)}</td></tr>`).join('')}
+$('qc').oninput=listCli;
+$('ca').onclick=()=>{const f=$('cf').value.trim();if(!f||db.clientes.some(c=>norm(c.fantasia)===norm(f)))return msg('Informe um nome fantasia novo.','er');
+ db.clientes.push({fantasia:f,razao:$('cz').value.trim(),cnpj:$('cj').value.trim()||'Pendente Cadastro',cidade:'',uf:'',tel:$('ct').value.trim(),email:$('ce').value.trim()});save();fill();['cf','cz','cj','ct','ce'].forEach(i=>$(i).value='');listCli();msg('Cliente adicionado.','ok')};
+
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='backup-orcamentos-'+td()+'.json';a.click()};
+$('im').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.produtos||!d.clientes||!d.orcamentos)throw 0;if(!confirm('Substituir os dados atuais pelo backup?'))return;db=d;save();fill();reset();msg('Backup importado.','ok')}catch(x){msg('Arquivo de backup inválido.','er')}})};
+$('rs').onclick=()=>{if(confirm('Apagar as alterações deste navegador e voltar aos dados originais?')){db=structuredClone(window.SEED);save();fill();reset();msg('Dados originais restaurados.','ok')}};
+
+fill();reset();
+</script>
+</body>
+</html>
